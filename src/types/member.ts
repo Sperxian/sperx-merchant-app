@@ -7,6 +7,8 @@ export type MemberSummary = {
   loyaltyProgram: LoyaltyProgram;
   netPoints: number;
   walletBalance: number | null;
+  accumulatedTopUp: number | null;
+  topUpCount: number | null;
   totalAccumulatedPoints: number;
   totalRedeemedPoints: number;
   totalRedeemedRewards: number;
