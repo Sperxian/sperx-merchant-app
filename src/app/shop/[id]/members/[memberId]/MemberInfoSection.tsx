@@ -23,27 +23,29 @@ export default function MemberInfoSection({ memberSummary }: Props) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <InformationCard
           entries={[
-            {
-              label: "Member ID",
-              valueNode: (
-                <div className="inline-flex">
-                  <CopyableText text={memberSummary.id} />
-                </div>
-              ),
-            },
-            {
-              label: "Loyalty Program",
-              value: memberSummary.loyaltyProgram.name,
-            },
-            { label: "Guest ID", value: memberSummary.guestId },
-            {
-              label: "Date Joined",
-              value: formatDateTime(memberSummary.dateCreated),
-            },
+            [
+              {
+                label: "Member ID",
+                valueNode: (
+                  <div className="inline-flex">
+                    <CopyableText text={memberSummary.id} />
+                  </div>
+                ),
+              },
+              {
+                label: "Loyalty Program",
+                value: memberSummary.loyaltyProgram.name,
+              },
+              { label: "Guest ID", value: memberSummary.guestId },
+              {
+                label: "Date Joined",
+                value: formatDateTime(memberSummary.dateCreated),
+              },
+            ],
           ]}
         />
         <InformationCard
-          columns={[
+          entries={[
             [
               {
                 label: "Net Points",
@@ -87,12 +89,14 @@ export default function MemberInfoSection({ memberSummary }: Props) {
         {isRegistered && (
           <InformationCard
             entries={[
-              { label: "User ID", value: "<TODO>" },
-              { label: "First Name", value: "<TODO>" },
-              { label: "Last Name", value: "<TODO>" },
-              { label: "Email Address", value: "<TODO>" },
-              { label: "Date Registered", value: "<TODO>" },
-              { label: "Last Signed In", value: "<TODO>" },
+              [
+                { label: "User ID", value: "<TODO>" },
+                { label: "First Name", value: "<TODO>" },
+                { label: "Last Name", value: "<TODO>" },
+                { label: "Email Address", value: "<TODO>" },
+                { label: "Date Registered", value: "<TODO>" },
+                { label: "Last Signed In", value: "<TODO>" },
+              ],
             ]}
           />
         )}
@@ -109,21 +113,17 @@ type InformationCardEntry = {
 
 function InformationCard({
   entries,
-  columns,
 }: {
-  entries?: InformationCardEntry[];
-  columns?: InformationCardEntry[][];
+  entries: InformationCardEntry[][];
 }) {
-  const cardColumns = columns ?? (entries ? [entries] : []);
-
   return (
     <div
       className={[
         "gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-slate-900/70",
-        columns ? "grid grid-cols-1 sm:grid-cols-2" : "flex flex-col",
+        entries.length > 1 ? "grid grid-cols-1 sm:grid-cols-2" : "flex flex-col",
       ].join(" ")}
     >
-      {cardColumns.map((column, columnIndex) => (
+      {entries.map((column, columnIndex) => (
         <div key={columnIndex} className="flex flex-col gap-4">
           {column.map((entry, entryIndex) => (
             <div key={entryIndex}>
