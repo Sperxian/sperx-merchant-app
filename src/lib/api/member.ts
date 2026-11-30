@@ -1,4 +1,4 @@
-import { MemberLoyaltyDto, MemberLoyaltySummary, MemberPointTransaction } from "@/src/types/member";
+import { MemberLoyaltyDto, MemberLoyaltyHistoryItem, MemberLoyaltySummary } from "@/src/types/member";
 import { Paginated } from "../types";
 import { MemberSummary as EnrichedMemberSummary } from "@/src/types/member";
 import apiClient from "./client";
@@ -22,7 +22,7 @@ export async function getMemberSummary(shopId: string, memberId: string): Promis
 }
 
 export async function getMemberLoyaltyHistory(shopId: string, memberId: string, page = 0, size = 50)
-  : Promise<Paginated<MemberPointTransaction>> {
+  : Promise<Paginated<MemberLoyaltyHistoryItem>> {
   const { data } = await apiClient.get(`/shop/${shopId}/members/${memberId}/loyalty/history`,
     { params: { page, size } });
 
@@ -30,8 +30,9 @@ export async function getMemberLoyaltyHistory(shopId: string, memberId: string, 
     ...data,
     items: data.items.map((item: Record<string, string>) => ({
       ...item,
-      points: Number(item.points),
-      dateCreated: new Date(item.dateCreated),
+      points: item.points ? Number(item.points) : null,
+      balance: item.balance ? Number(item.balance) : null,
+      transactionDate: new Date(item.transactionDate),
     })),
   };
 }
@@ -49,6 +50,34 @@ export async function addMemberLoyaltyPoints(
 ) {
   const body = notes ? { points, notes } : { points };
   const { data } = await apiClient.post(`/shop/${shopId}/members/${memberId}/points`, body);
+
+  return data;
+}
+
+export async function topUpMemberBalance(
+  shopId: string,
+  memberId: string,
+  amountCents: number,
+  notes: string,
+) {
+  const { data } = await apiClient.post(
+    `/shop/${shopId}/members/${memberId}/wallet/top-up`,
+    { amount: amountCents, notes },
+  );
+
+  return data;
+}
+
+export async function spendMemberBalance(
+  shopId: string,
+  memberId: string,
+  amountCents: number,
+  notes: string,
+) {
+  const { data } = await apiClient.post(
+    `/shop/${shopId}/members/${memberId}/wallet/spend`,
+    { amount: -amountCents, notes },
+  );
 
   return data;
 }
