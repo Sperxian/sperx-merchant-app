@@ -163,7 +163,7 @@ export default function MembersPage() {
               type="button"
               onClick={handleCreateMember}
               disabled={isCreating || !selectedProgramId}
-              className="w-full rounded-xl py-3 text-sm sm:w-auto sm:py-2"
+              className="w-full rounded-xl py-3 text-sm"
             >
               {isCreating ? "Creating..." : "Create Member"}
             </ActionButton>
