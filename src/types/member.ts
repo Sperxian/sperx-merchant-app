@@ -1,4 +1,4 @@
-import type { LoyaltyProgram } from "./loyalty";
+import type { LoyaltyProgram, LoyaltyProgramType } from "./loyalty";
 
 export type MemberSummary = {
   id: string;
@@ -6,6 +6,9 @@ export type MemberSummary = {
   guestId: string | null;
   loyaltyProgram: LoyaltyProgram;
   netPoints: number;
+  walletBalance: number | null;
+  accumulatedTopUp: number | null;
+  topUpCount: number | null;
   totalAccumulatedPoints: number;
   totalRedeemedPoints: number;
   totalRedeemedRewards: number;
@@ -18,6 +21,7 @@ export type MemberLoyaltyDto = {
   guestId: string | null;
   loyaltyProgram: LoyaltyProgram;
   points: number;
+  walletBalance?: number | null;
   dateCreated: Date;
 };
 
@@ -38,4 +42,28 @@ export type MemberPointTransaction = {
   points: number;
   notes?: string;
   dateCreated: Date;
+};
+
+export type MemberLoyaltyHistoryItem = {
+  walletTransactionId: number | null;
+  pointTransactionId: number | null;
+  transactionDate: Date;
+  type: 'ACCUMULATION' | 'WALLET_TOP_UP' | 'WALLET_SPEND' | 'REDEMPTION'
+  points: number | null;
+  balance: number | null;
+  reward: {
+    redemptionId: string;
+    name: string;
+  } | null;
+  notes?: string;
+}
+
+export type ShopLoyaltyHistoryTransactionItem = Omit<MemberLoyaltyHistoryItem, "reward"> & {
+  memberId: string;
+  loyaltyProgram: {
+    id: string;
+    name: string;
+    type: LoyaltyProgramType;
+  };
+  rewardName: string | null;
 };
