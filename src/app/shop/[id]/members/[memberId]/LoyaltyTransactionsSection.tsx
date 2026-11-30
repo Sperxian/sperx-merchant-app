@@ -39,28 +39,40 @@ export default function LoyaltyTransactionsSection({
         header: "Date",
         cell: (info) => formatDateTime(info.getValue()),
       }),
-      columnHelper.accessor("points", {
-        header: "Points",
-        cell: (info) => <span>{info.getValue()}</span>,
-      }),
       ...(memberSummary.loyaltyProgram.type === "WALLET_BASED"
         ? [
             columnHelper.accessor("balance", {
-              header: "Balance",
+              header: () => <div className="flex justify-end">Balance</div>,
               cell: (info) => {
                 const balance = info.getValue();
                 if (!balance) return <span />;
 
                 return (
-                  <span>
-                    {balance < 0 ? "-₱" : "₱"}
-                    {formatNumber(Math.abs(balance) / 100)}
-                  </span>
+                  <div className="flex justify-end">
+                    <span
+                      className={
+                        balance < 0
+                          ? "font-medium text-red-600 dark:text-red-400"
+                          : "font-medium text-emerald-600 dark:text-emerald-400"
+                      }
+                    >
+                      {balance < 0 ? "-₱" : "₱"}
+                      {formatNumber(Math.abs(balance) / 100)}
+                    </span>
+                  </div>
                 );
               },
             }),
           ]
         : []),
+      columnHelper.accessor("points", {
+        header: () => <div className="flex justify-end">Points</div>,
+        cell: (info) => (
+          <div className="flex justify-end">
+            <span>{info.getValue()}</span>
+          </div>
+        ),
+      }),
       columnHelper.accessor("notes", {
         header: "Notes",
         cell: (info) => <span>{info.getValue()}</span>,
