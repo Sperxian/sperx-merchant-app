@@ -36,6 +36,11 @@ export async function getMemberLoyaltyHistory(shopId: string, memberId: string, 
   };
 }
 
+export async function createMember(shopId: string, programId: string) {
+  const { data } = await apiClient.post(`/shop/${shopId}/loyalty/${programId}/member`);
+  return data;
+}
+
 export async function addMemberLoyaltyPoints(
   shopId: string,
   memberId: string,

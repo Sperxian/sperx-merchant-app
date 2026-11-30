@@ -9,6 +9,7 @@ interface DialogProps {
   title?: string;
   children: React.ReactNode;
   size?: "sm" | "md" | "lg" | "xl";
+  fitContent?: boolean;
 }
 
 const sizeClasses = {
@@ -24,6 +25,7 @@ export function Dialog({
   title,
   children,
   size = "lg",
+  fitContent = false,
 }: DialogProps) {
   return (
     <div
@@ -38,7 +40,7 @@ export function Dialog({
     >
       <div
         className={[
-          `${sizeClasses[size]} w-full h-full sm:max-h-3/4 sm:m-auto sm:mt-10 flex flex-col border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-white/10 dark:bg-slate-900 dark:text-slate-100 sm:rounded-2xl`,
+          `${sizeClasses[size]} w-full h-full ${fitContent ? "sm:h-auto sm:max-h-[calc(100vh-5rem)]" : "sm:max-h-3/4"} sm:m-auto sm:mt-10 flex flex-col border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-white/10 dark:bg-slate-900 dark:text-slate-100 sm:rounded-2xl`,
           "transition-all duration-300 ease-out",
           open
             ? "sm:opacity-100 translate-y-0  scale-100"
@@ -57,7 +59,7 @@ export function Dialog({
             </button>
           </div>
         )}
-        <div className="flex-1 overflow-y-auto p-4">{children}</div>
+        <div className={`flex-1 overflow-y-auto p-4 ${fitContent ? "sm:flex-initial" : ""}`}>{children}</div>
       </div>
     </div>
   );
