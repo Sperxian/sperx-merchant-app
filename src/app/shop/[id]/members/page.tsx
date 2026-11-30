@@ -159,20 +159,13 @@ export default function MembersPage() {
             </select>
           </label>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={() => setIsCreateOpen(false)}
-              className="w-full rounded-xl border px-4 py-3 text-sm sm:w-auto sm:rounded-lg sm:py-2"
-            >
-              Cancel
-            </button>
             <ActionButton
               type="button"
               onClick={handleCreateMember}
               disabled={isCreating || !selectedProgramId}
               className="w-full rounded-xl py-3 text-sm sm:w-auto sm:py-2"
             >
-              {isCreating ? "Creating..." : "Create"}
+              {isCreating ? "Creating..." : "Create Member"}
             </ActionButton>
           </div>
         </div>
