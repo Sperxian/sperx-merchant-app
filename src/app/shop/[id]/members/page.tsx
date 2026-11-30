@@ -145,7 +145,7 @@ export default function MembersPage() {
         size="sm"
         fitContent
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex min-h-[260px] h-full flex-col justify-between gap-4 sm:min-h-0 sm:h-auto sm:justify-start">
           <label className="flex flex-col gap-2 text-sm font-medium">
             Loyalty Program
             <select
@@ -158,22 +158,22 @@ export default function MembersPage() {
               ))}
             </select>
           </label>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={() => setIsCreateOpen(false)}
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="w-full rounded-xl border px-4 py-3 text-sm sm:w-auto sm:rounded-lg sm:py-2"
             >
               Cancel
             </button>
-            <button
+            <ActionButton
               type="button"
               onClick={handleCreateMember}
               disabled={isCreating || !selectedProgramId}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl py-3 text-sm sm:w-auto sm:py-2"
             >
               {isCreating ? "Creating..." : "Create"}
-            </button>
+            </ActionButton>
           </div>
         </div>
       </Dialog>
