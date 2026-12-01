@@ -1,62 +1,19 @@
 "use client";
-import {
-  BadgeCheckIcon,
-  CakeIcon,
-  CakeSliceIcon,
-  CandyIcon,
-  CarFrontIcon,
-  CoffeeIcon,
-  CookieIcon,
-  CupSodaIcon,
-  HamburgerIcon,
-  HeartIcon,
-  IceCreamBowlIcon,
-  IceCreamConeIcon,
-  PawPrintIcon,
-  PizzaIcon,
-  PopsicleIcon,
-  SaladIcon,
-  SandwichIcon,
-  ScissorsIcon,
-  ShirtIcon,
-  ShoppingBagIcon,
-  StarIcon,
-  UtensilsCrossedIcon,
-  UtensilsIcon,
-  WashingMachineIcon,
-} from "lucide-react";
 
+import { BadgeCheckIcon } from "lucide-react";
+import { DynamicIcon, iconNames } from "lucide-react/dynamic";
 
-export const ICON_MAP = Object.freeze({
-  milk_tea: CupSodaIcon,
-  coffee: CoffeeIcon,
-  utensils: UtensilsIcon,
-  utensils_crossed: UtensilsCrossedIcon,
-  cookie: CookieIcon,
-  popsicle: PopsicleIcon,
-  candy: CandyIcon,
-  pizza: PizzaIcon,
-  salad: SaladIcon,
-  hamburger: HamburgerIcon,
-  sandwich: SandwichIcon,
-  cake: CakeIcon,
-  cake_slice: CakeSliceIcon,
-  ice_cream: IceCreamBowlIcon,
-  ice_cream2: IceCreamConeIcon,
-  scissors: ScissorsIcon,
-  star: StarIcon,
-  heart: HeartIcon,
-  laundry: WashingMachineIcon,
-  clothes: ShirtIcon,
-  car: CarFrontIcon,
-  shop: ShoppingBagIcon,
-  pet: PawPrintIcon,
-  badge: BadgeCheckIcon,
-});
+export type IconName = (typeof iconNames)[number];
 
-export type IconName = keyof typeof ICON_MAP;
+export const LUCIDE_ICON_NAMES = Object.freeze([...iconNames].sort((a, b) =>
+  a.localeCompare(b)
+));
 
-const DEFAULT_ICON = BadgeCheckIcon;
+export function normalizeStampIcon(icon?: string): IconName {
+  if (!icon) return "badge-check";
+  return iconNames.includes(icon as IconName) ? (icon as IconName) : "badge-check";
+}
+
 
 interface Props {
   filled: boolean;
@@ -65,9 +22,15 @@ interface Props {
 }
 
 export function LoyaltyStamp({ filled = false, size = 20, icon }: Props) {
-  const finalIcon = icon as IconName;
-  const IconComponent = ICON_MAP[finalIcon] ?? DEFAULT_ICON;
+  const normalizedIcon = normalizeStampIcon(icon);
   const color = filled ? "var(--secondary)" : "var(--primary-lighter)";
 
-  return <IconComponent color={color} size={size} />;
+  return (
+    <DynamicIcon
+      name={normalizedIcon}
+      fallback={() => <BadgeCheckIcon />}
+      color={color}
+      size={size}
+    />
+  );
 }
