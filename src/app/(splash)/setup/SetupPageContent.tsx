@@ -50,6 +50,7 @@ export default function SetupPageContent() {
         loyaltyProgram.config.pointsAwarded > 0);
 
     if (
+      !shopName.trim() ||
       !loyaltyProgram.loyaltyProgramName.trim() ||
       !reward?.name.trim() ||
       !reward.description?.trim() ||

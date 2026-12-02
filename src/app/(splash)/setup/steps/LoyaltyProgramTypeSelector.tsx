@@ -35,7 +35,7 @@ export function LoyaltyProgramTypeSelector({
           }`}
         >
           <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Stamp-based
+            Stamp Loyalty Program
           </span>
           <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
             Members collect stamps toward a reward.
@@ -53,10 +53,10 @@ export function LoyaltyProgramTypeSelector({
           }`}
         >
           <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Wallet-based
+            Wallet Loyalty Program
           </span>
           <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
-            Members earn points from spending and can use wallet balances.
+            Members top-up their wallets upfront and earn points from spending.
           </span>
         </button>
       </div>
