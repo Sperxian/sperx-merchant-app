@@ -1,7 +1,7 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { CreditCardIcon } from "lucide-react";
 import { Breadcrumbs } from "@/src/components/shared/Breadcrumbs";
 import LoyaltyProgramForm, {
@@ -11,40 +11,67 @@ import { createLoyaltyProgram } from "@/src/lib/api/loyalty";
 import { toastError, toastSuccess } from "@/src/lib/toast";
 import { PageHeading } from "@/src/components/shared/PageHeading";
 import { ActionButton } from "@/src/components/shared/ActionButton";
-import { StampBasedConfig, WalletBasedConfig } from "@/src/types/loyalty";
+import type { LoyaltyProgramType } from "@/src/types/loyalty";
 
 function isLoyaltyProgramValid(loyaltyProgram: LoyaltyProgramInput) {
   const reward = loyaltyProgram.config.availableRewards[0];
+  const hasValidWalletConfig =
+    loyaltyProgram.type !== "WALLET_BASED" ||
+    ("convertibleAmountCents" in loyaltyProgram.config &&
+      loyaltyProgram.config.convertibleAmountCents > 0 &&
+      loyaltyProgram.config.pointsAwarded > 0);
+
   return Boolean(
     loyaltyProgram.loyaltyProgramName.trim() &&
     reward?.goalPoints > 0 &&
     reward.name.trim() &&
     reward.description?.trim() &&
-    (loyaltyProgram.type !== "WALLET_BASED" ||
-      ((loyaltyProgram.config as WalletBasedConfig).convertibleAmountCents >
-        0 &&
-        (loyaltyProgram.config as WalletBasedConfig).pointsAwarded > 0)),
+    hasValidWalletConfig,
   );
 }
 
-export default function NewLoyaltyProgramPage() {
+function createInitialLoyaltyProgram(
+  type: LoyaltyProgramType,
+): LoyaltyProgramInput {
+  const availableRewards = [
+    {
+      code: "PLACEHOLDER",
+      goalPoints: 10,
+      name: "",
+      description: "",
+    },
+  ];
+
+  return type === "WALLET_BASED"
+    ? {
+        loyaltyProgramName: "",
+        type,
+        config: {
+          convertibleAmountCents: 0,
+          pointsAwarded: 1,
+          availableRewards,
+        },
+      }
+    : {
+        loyaltyProgramName: "",
+        type,
+        config: {
+          stampIcon: "star",
+          availableRewards,
+        },
+      };
+}
+
+function NewLoyaltyProgramPageContent() {
   const { id: shopId } = useParams<{ id: string }>();
   const router = useRouter();
-  const [loyaltyProgram, setLoyaltyProgram] = useState<LoyaltyProgramInput>({
-    loyaltyProgramName: "",
-    type: "STAMP_BASED",
-    config: {
-      stampIcon: "star",
-      availableRewards: [
-        {
-          code: "PLACEHOLDER",
-          goalPoints: 10,
-          name: "",
-          description: "",
-        },
-      ],
-    },
-  });
+  const searchParams = useSearchParams();
+  const selectedType = searchParams.get("type");
+  const type: LoyaltyProgramType =
+    selectedType === "WALLET_BASED" ? "WALLET_BASED" : "STAMP_BASED";
+  const [loyaltyProgram, setLoyaltyProgram] = useState<LoyaltyProgramInput>(
+    () => createInitialLoyaltyProgram(type),
+  );
   const [isSaving, setIsSaving] = useState(false);
 
   async function saveLoyaltyProgram() {
@@ -63,15 +90,32 @@ export default function NewLoyaltyProgramPage() {
           goalPoints,
         }),
       );
-      
-      // Only stamp-based config for now
+
+      const config =
+        loyaltyProgram.type === "STAMP_BASED" &&
+        "stampIcon" in loyaltyProgram.config
+          ? {
+              stampIcon: loyaltyProgram.config.stampIcon,
+              availableRewards,
+            }
+          : loyaltyProgram.type === "WALLET_BASED" &&
+              "convertibleAmountCents" in loyaltyProgram.config
+            ? {
+                convertibleAmountCents:
+                  loyaltyProgram.config.convertibleAmountCents,
+                pointsAwarded: loyaltyProgram.config.pointsAwarded,
+                availableRewards,
+              }
+            : null;
+
+      if (!config) {
+        throw new Error("Loyalty program type and configuration do not match.");
+      }
+
       await createLoyaltyProgram(shopId, {
         name: loyaltyProgram.loyaltyProgramName,
         type: loyaltyProgram.type,
-        config: {
-          stampIcon: (loyaltyProgram.config as StampBasedConfig).stampIcon,
-          availableRewards,
-        },
+        config,
       });
       toastSuccess("Loyalty program created.");
       router.push(`/shop/${shopId}/loyalty-programs`);
@@ -125,5 +169,19 @@ export default function NewLoyaltyProgramPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function NewLoyaltyProgramPage() {
+  return (
+    <Suspense
+      fallback={
+        <div role="status" className="p-6 text-slate-600 dark:text-slate-300">
+          Loading loyalty program form...
+        </div>
+      }
+    >
+      <NewLoyaltyProgramPageContent />
+    </Suspense>
   );
 }

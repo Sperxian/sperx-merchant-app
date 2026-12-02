@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { LoaderCircle, PencilIcon, PlusIcon } from "lucide-react";
 import { PageHeading } from "@/src/components/shared/PageHeading";
 import { ActionButton } from "@/src/components/shared/ActionButton";
+import type { LoyaltyProgramType } from "@/src/types/loyalty";
 
 export default function LoyaltyProgramPage() {
   const params = useParams<{ id: string }>();
@@ -16,6 +17,7 @@ export default function LoyaltyProgramPage() {
 
   const [loyaltyPrograms, setLoyaltyPrograms] = useState<LoyaltyProgram[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAddNewMenuOpen, setIsAddNewMenuOpen] = useState(false);
 
   useEffect(() => {
     let isCurrent = true;
@@ -49,8 +51,8 @@ export default function LoyaltyProgramPage() {
     },
   }));
 
-  const goToCreateLoyaltyProgramPage = () => {
-    router.push(`/shop/${params.id}/loyalty-programs/new`);
+  const goToCreateLoyaltyProgramPage = (type: LoyaltyProgramType) => {
+    router.push(`/shop/${params.id}/loyalty-programs/new?type=${type}`);
   };
 
   const loadingContent = (
@@ -70,13 +72,43 @@ export default function LoyaltyProgramPage() {
         title="Loyalty programs"
         description="Create and manage the rewards that keep members coming back."
         action={
-          <ActionButton
-            onClick={goToCreateLoyaltyProgramPage}
-            className="w-fit rounded-xl px-4 py-2.5 text-sm"
-          >
-            <PlusIcon className="h-5 w-5" aria-hidden="true" />
-            <span>Add New</span>
-          </ActionButton>
+          <div className="relative">
+            <ActionButton
+              onClick={() => setIsAddNewMenuOpen((isOpen) => !isOpen)}
+              aria-expanded={isAddNewMenuOpen}
+              aria-controls="add-new-loyalty-menu"
+              className="w-fit rounded-xl px-4 py-2.5 text-sm"
+            >
+              <PlusIcon className="h-5 w-5" aria-hidden="true" />
+              <span>Add New</span>
+            </ActionButton>
+            <div
+              id="add-new-loyalty-menu"
+              hidden={!isAddNewMenuOpen}
+              className="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-white/10 dark:bg-slate-900"
+            >
+              <p className="px-3 py-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                Choose a loyalty program type
+              </p>
+              {(["STAMP_BASED", "WALLET_BASED"] as const).map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => goToCreateLoyaltyProgramPage(type)}
+                  className="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-primary/5 hover:text-primary dark:text-slate-200 dark:hover:bg-white/5"
+                >
+                  <span className="block font-medium">
+                    {type === "STAMP_BASED" ? "Stamp-based" : "Wallet-based"}
+                  </span>
+                  <span className="mt-1 block whitespace-normal text-xs text-slate-500 dark:text-slate-400">
+                    {type === "STAMP_BASED"
+                      ? "Members collect stamps toward a reward."
+                      : "Members earn points from spending and can use wallet balances."}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         }
       />
       <div className="flex flex-wrap items-start gap-5">
