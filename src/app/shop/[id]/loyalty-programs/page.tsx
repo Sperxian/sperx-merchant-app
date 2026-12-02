@@ -90,23 +90,30 @@ export default function LoyaltyProgramPage() {
               <p className="px-3 py-2 text-xs font-medium text-slate-500 dark:text-slate-400">
                 Choose a loyalty program type
               </p>
-              {(["STAMP_BASED", "WALLET_BASED"] as const).map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => goToCreateLoyaltyProgramPage(type)}
-                  className="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-primary/5 hover:text-primary dark:text-slate-200 dark:hover:bg-white/5"
-                >
-                  <span className="block font-medium">
-                    {type === "STAMP_BASED" ? "Stamp-based" : "Wallet-based"}
-                  </span>
-                  <span className="mt-1 block whitespace-normal text-xs text-slate-500 dark:text-slate-400">
-                    {type === "STAMP_BASED"
-                      ? "Members collect stamps toward a reward."
-                      : "Members earn points from spending and can use wallet balances."}
-                  </span>
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={() => goToCreateLoyaltyProgramPage("STAMP_BASED")}
+                className="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-primary/5 hover:text-primary dark:text-slate-200 dark:hover:bg-white/5"
+              >
+                <span className="block font-medium text-primary dark:text-primary-lighter">
+                  Stamp Loyalty Program
+                </span>
+                <span className="mt-1 block whitespace-normal text-xs text-slate-500 dark:text-slate-400">
+                  Members collect stamps toward a reward.
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => goToCreateLoyaltyProgramPage("WALLET_BASED")}
+                className="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-primary/5 hover:text-primary dark:text-slate-200 dark:hover:bg-white/5"
+              >
+                <span className="block font-medium text-primary dark:text-primary-lighter">
+                  Wallet Loyalty Program
+                </span>
+                <span className="mt-1 block whitespace-normal text-xs text-slate-500 dark:text-slate-400">
+                  Members top-up their wallets upfront and earn points from spending.
+                </span>
+              </button>
             </div>
           </div>
         }
