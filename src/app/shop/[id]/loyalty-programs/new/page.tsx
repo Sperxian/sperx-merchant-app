@@ -112,13 +112,15 @@ function NewLoyaltyProgramPageContent() {
         throw new Error("Loyalty program type and configuration do not match.");
       }
 
-      await createLoyaltyProgram(shopId, {
+      const createdProgram = await createLoyaltyProgram(shopId, {
         name: loyaltyProgram.loyaltyProgramName,
         type: loyaltyProgram.type,
         config,
       });
       toastSuccess("Loyalty program created.");
-      router.push(`/shop/${shopId}/loyalty-programs`);
+      router.push(
+        `/shop/${shopId}/loyalty-programs/${createdProgram.id}`,
+      );
     } catch (error) {
       toastError(error, "Unable to create the loyalty program. Please try again.");
     } finally {
