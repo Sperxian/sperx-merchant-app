@@ -12,7 +12,7 @@ import { toastError, toastSuccess } from "@/src/lib/toast";
 import { PageHeading } from "@/src/components/shared/PageHeading";
 import { ActionButton } from "@/src/components/shared/ActionButton";
 import type { LoyaltyProgramType } from "@/src/types/loyalty";
-import { isValidLoyaltyProgramGoalPoints } from "@/src/lib/loyalty";
+import { isValidLoyaltyProgramGoalPoints } from "@/src/lib/utils/loyalty.utils";
 
 function isLoyaltyProgramValid(loyaltyProgram: LoyaltyProgramInput) {
   const reward = loyaltyProgram.config.availableRewards[0];

@@ -17,7 +17,7 @@ import {
   WALLET_BASED_GOAL_POINTS_MAX,
   WALLET_BASED_GOAL_POINTS_MIN,
   isValidLoyaltyProgramGoalPoints,
-} from "@/src/lib/loyalty";
+} from "@/src/lib/utils/loyalty.utils";
 import { ArrowBigRightDashIcon } from "lucide-react";
 
 export type LoyaltyProgramInput = {

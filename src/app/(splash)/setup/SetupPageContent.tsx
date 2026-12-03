@@ -10,7 +10,7 @@ import type { LoyaltyProgramInput } from "@/src/components/widgets/LoyaltyProgra
 import { MultiStepForm } from "../../../components/shared/MultiStepForm";
 import { setupShop } from "@/src/lib/api/shop";
 import { toastError } from "@/src/lib/toast";
-import { isValidLoyaltyProgramGoalPoints } from "@/src/lib/loyalty";
+import { isValidLoyaltyProgramGoalPoints } from "@/src/lib/utils/loyalty.utils";
 
 export default function SetupPageContent() {
   const router = useRouter();

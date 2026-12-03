@@ -27,7 +27,7 @@ import {
   WALLET_BASED_GOAL_POINTS_MAX,
   WALLET_BASED_GOAL_POINTS_MIN,
   isValidLoyaltyProgramGoalPoints,
-} from "@/src/lib/loyalty";
+} from "@/src/lib/utils/loyalty.utils";
 
 function toLoyaltyProgramInput(program: LoyaltyProgram): LoyaltyProgramInput {
   if (!program.config.availableRewards[0]) {
