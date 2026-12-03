@@ -10,7 +10,11 @@ import type { LoyaltyProgramInput } from "@/src/components/widgets/LoyaltyProgra
 import { MultiStepForm } from "../../../components/shared/MultiStepForm";
 import { setupShop } from "@/src/lib/api/shop";
 import { toastError } from "@/src/lib/toast";
-import { isValidLoyaltyProgramGoalPoints } from "@/src/lib/utils/loyalty.utils";
+import {
+  isValidLoyaltyProgramGoalPoints,
+  isValidWalletAwardedPoints,
+  isValidWalletConversionAmountCents,
+} from "@/src/lib/utils/loyalty.utils";
 
 export default function SetupPageContent() {
   const router = useRouter();
@@ -53,8 +57,10 @@ export default function SetupPageContent() {
     const hasValidWalletConfig =
       loyaltyProgram.type !== "WALLET_BASED" ||
       ("convertibleAmountCents" in loyaltyProgram.config &&
-        loyaltyProgram.config.convertibleAmountCents > 0 &&
-        loyaltyProgram.config.pointsAwarded > 0);
+        isValidWalletConversionAmountCents(
+          loyaltyProgram.config.convertibleAmountCents,
+        ) &&
+        isValidWalletAwardedPoints(loyaltyProgram.config.pointsAwarded));
 
     if (
       !shopName.trim() ||

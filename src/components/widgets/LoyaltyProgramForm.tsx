@@ -14,8 +14,14 @@ import type {
 import {
   STAMP_BASED_GOAL_POINTS_MAX,
   STAMP_BASED_GOAL_POINTS_MIN,
+  WALLET_AWARDED_POINTS_MAX,
+  WALLET_AWARDED_POINTS_MIN,
+  WALLET_CONVERSION_AMOUNT_CENTS_MAX,
+  WALLET_CONVERSION_AMOUNT_CENTS_MIN,
   WALLET_BASED_GOAL_POINTS_MAX,
   WALLET_BASED_GOAL_POINTS_MIN,
+  isValidWalletAwardedPoints,
+  isValidWalletConversionAmountCents,
   isValidLoyaltyProgramGoalPoints,
 } from "@/src/lib/utils/loyalty.utils";
 import { ArrowBigRightDashIcon } from "lucide-react";
@@ -68,6 +74,11 @@ export default function LoyaltyProgramForm({
     loyaltyProgramInput.type === "WALLET_BASED"
       ? (loyaltyProgramInput.config as WalletBasedConfig)
       : undefined;
+  const hasValidWalletConversionAmount =
+    !walletConfig ||
+    isValidWalletConversionAmountCents(walletConfig.convertibleAmountCents);
+  const hasValidWalletAwardedPoints =
+    !walletConfig || isValidWalletAwardedPoints(walletConfig.pointsAwarded);
 
   return (
     <div className="w-full">
@@ -110,14 +121,18 @@ export default function LoyaltyProgramForm({
           <div className="flex w-full flex-col gap-4 md:w-2/5">
             {walletConfig && (
               <div className="flex flex-col">
-                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  Spend Amount to Points Conversion
+                <label
+                  htmlFor="convertibleAmountCents"
+                  className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
+                >
+                  Spend Amount (₱) to Points Conversion
                 </label>
 
                 <div className="flex flex-row items-center justify-between">
                   <ConvertibleAmountInput
                     key={walletConfig.convertibleAmountCents}
                     amountCents={walletConfig.convertibleAmountCents}
+                    isValid={hasValidWalletConversionAmount}
                     onAmountCentsChange={(convertibleAmountCents) =>
                       setLoyaltyProgramInput((previous) =>
                         previous.type === "WALLET_BASED"
@@ -139,8 +154,15 @@ export default function LoyaltyProgramForm({
                     id="pointsAwarded"
                     name="pointsAwarded"
                     type="number"
-                    min={1}
+                    min={WALLET_AWARDED_POINTS_MIN}
+                    max={WALLET_AWARDED_POINTS_MAX}
                     step={1}
+                    aria-invalid={!hasValidWalletAwardedPoints}
+                    aria-describedby={
+                      hasValidWalletAwardedPoints
+                        ? undefined
+                        : "pointsAwardedError"
+                    }
                     value={
                       (loyaltyProgramInput.config as WalletBasedConfig)
                         .pointsAwarded
@@ -162,6 +184,35 @@ export default function LoyaltyProgramForm({
                     className="w-full max-w-sm rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-right text-slate-900 shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-white/10 dark:bg-slate-950 dark:text-slate-100"
                   />
                 </div>
+                {!hasValidWalletConversionAmount && (
+                  <span
+                    id="convertibleAmountCentsError"
+                    role="alert"
+                    className="mt-1 text-xs text-red-600 dark:text-red-400"
+                  >
+                    Conversion amount must be between{" "}
+                    {(WALLET_CONVERSION_AMOUNT_CENTS_MIN / 100).toLocaleString(
+                      "en-PH",
+                      { style: "currency", currency: "PHP" },
+                    )}{" "}
+                    and{" "}
+                    {(WALLET_CONVERSION_AMOUNT_CENTS_MAX / 100).toLocaleString(
+                      "en-PH",
+                      { style: "currency", currency: "PHP" },
+                    )}
+                    .
+                  </span>
+                )}
+                {!hasValidWalletAwardedPoints && (
+                  <span
+                    id="pointsAwardedError"
+                    role="alert"
+                    className="mt-1 text-xs text-red-600 dark:text-red-400"
+                  >
+                    Awarded points must be a whole number between{" "}
+                    {WALLET_AWARDED_POINTS_MIN} and {WALLET_AWARDED_POINTS_MAX}.
+                  </span>
+                )}
               </div>
             )}
 

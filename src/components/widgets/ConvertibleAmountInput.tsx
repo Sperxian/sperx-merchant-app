@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import {
+  WALLET_CONVERSION_AMOUNT_CENTS_MAX,
+  WALLET_CONVERSION_AMOUNT_CENTS_MIN,
+} from "@/src/lib/utils/loyalty.utils";
 
-function dollarsToCents(value: string): number | undefined {
+function currencyAmountToCents(value: string): number | undefined {
   if (!/^\d*(?:\.\d{0,2})?$/.test(value) || value === "" || value === ".") {
     return undefined;
   }
@@ -13,11 +17,13 @@ function dollarsToCents(value: string): number | undefined {
 
 type ConvertibleAmountInputProps = {
   amountCents: number;
+  isValid: boolean;
   onAmountCentsChange: (amountCents: number) => void;
 };
 
 export default function ConvertibleAmountInput({
   amountCents,
+  isValid,
   onAmountCentsChange,
 }: ConvertibleAmountInputProps) {
   const [amount, setAmount] = useState((amountCents / 100).toFixed(2));
@@ -27,8 +33,13 @@ export default function ConvertibleAmountInput({
       id="convertibleAmountCents"
       name="convertibleAmountCents"
       type="number"
-      min="0"
-      step="0.50"
+      min={WALLET_CONVERSION_AMOUNT_CENTS_MIN / 100}
+      max={WALLET_CONVERSION_AMOUNT_CENTS_MAX / 100}
+      step="0.01"
+      aria-invalid={!isValid}
+      aria-describedby={
+        isValid ? undefined : "convertibleAmountCentsError"
+      }
       value={amount}
       onChange={(event) => {
         const value = event.target.value;
@@ -37,7 +48,7 @@ export default function ConvertibleAmountInput({
         }
       }}
       onBlur={() => {
-        const parsedAmountCents = dollarsToCents(amount);
+        const parsedAmountCents = currencyAmountToCents(amount);
         if (parsedAmountCents === undefined) {
           setAmount((amountCents / 100).toFixed(2));
           return;

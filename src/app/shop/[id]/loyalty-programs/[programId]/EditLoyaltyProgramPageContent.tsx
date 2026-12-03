@@ -24,8 +24,14 @@ import { ActionButton } from "@/src/components/shared/ActionButton";
 import {
   STAMP_BASED_GOAL_POINTS_MAX,
   STAMP_BASED_GOAL_POINTS_MIN,
+  WALLET_AWARDED_POINTS_MAX,
+  WALLET_AWARDED_POINTS_MIN,
+  WALLET_CONVERSION_AMOUNT_CENTS_MAX,
+  WALLET_CONVERSION_AMOUNT_CENTS_MIN,
   WALLET_BASED_GOAL_POINTS_MAX,
   WALLET_BASED_GOAL_POINTS_MIN,
+  isValidWalletAwardedPoints,
+  isValidWalletConversionAmountCents,
   isValidLoyaltyProgramGoalPoints,
 } from "@/src/lib/utils/loyalty.utils";
 
@@ -106,14 +112,19 @@ export default function EditLoyaltyProgramPageContent({
 
     if (loyaltyProgram.type === "WALLET_BASED") {
       const walletConfig = loyaltyProgram.config as WalletBasedConfig;
-      if (
-        !Number.isInteger(walletConfig.convertibleAmountCents) ||
-        !Number.isInteger(walletConfig.pointsAwarded) ||
-        walletConfig.convertibleAmountCents < 1 ||
-        walletConfig.pointsAwarded < 1
-      ) {
+      if (!isValidWalletConversionAmountCents(walletConfig.convertibleAmountCents)) {
         toastError(
-          "Convertible amount and points awarded must be positive whole numbers.",
+          `Conversion amount must be between ${(
+            WALLET_CONVERSION_AMOUNT_CENTS_MIN / 100
+          ).toLocaleString("en-PH", { style: "currency", currency: "PHP" })} and ${(
+            WALLET_CONVERSION_AMOUNT_CENTS_MAX / 100
+          ).toLocaleString("en-PH", { style: "currency", currency: "PHP" })}.`,
+        );
+        return;
+      }
+      if (!isValidWalletAwardedPoints(walletConfig.pointsAwarded)) {
+        toastError(
+          `Awarded points must be a whole number between ${WALLET_AWARDED_POINTS_MIN} and ${WALLET_AWARDED_POINTS_MAX}.`,
         );
         return;
       }

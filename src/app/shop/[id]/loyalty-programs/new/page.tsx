@@ -12,7 +12,11 @@ import { toastError, toastSuccess } from "@/src/lib/toast";
 import { PageHeading } from "@/src/components/shared/PageHeading";
 import { ActionButton } from "@/src/components/shared/ActionButton";
 import type { LoyaltyProgramType } from "@/src/types/loyalty";
-import { isValidLoyaltyProgramGoalPoints } from "@/src/lib/utils/loyalty.utils";
+import {
+  isValidLoyaltyProgramGoalPoints,
+  isValidWalletAwardedPoints,
+  isValidWalletConversionAmountCents,
+} from "@/src/lib/utils/loyalty.utils";
 
 function isLoyaltyProgramValid(loyaltyProgram: LoyaltyProgramInput) {
   const reward = loyaltyProgram.config.availableRewards[0];
@@ -23,8 +27,10 @@ function isLoyaltyProgramValid(loyaltyProgram: LoyaltyProgramInput) {
   const hasValidWalletConfig =
     loyaltyProgram.type !== "WALLET_BASED" ||
     ("convertibleAmountCents" in loyaltyProgram.config &&
-      loyaltyProgram.config.convertibleAmountCents > 0 &&
-      loyaltyProgram.config.pointsAwarded > 0);
+      isValidWalletConversionAmountCents(
+        loyaltyProgram.config.convertibleAmountCents,
+      ) &&
+      isValidWalletAwardedPoints(loyaltyProgram.config.pointsAwarded));
 
   return Boolean(
     loyaltyProgram.loyaltyProgramName.trim() &&
