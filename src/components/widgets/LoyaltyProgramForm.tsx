@@ -11,6 +11,13 @@ import type {
   StampBasedConfig,
   WalletBasedConfig,
 } from "@/src/types/loyalty";
+import {
+  STAMP_BASED_GOAL_POINTS_MAX,
+  STAMP_BASED_GOAL_POINTS_MIN,
+  WALLET_BASED_GOAL_POINTS_MAX,
+  WALLET_BASED_GOAL_POINTS_MIN,
+  isValidLoyaltyProgramGoalPoints,
+} from "@/src/lib/loyalty";
 import { ArrowBigRightDashIcon } from "lucide-react";
 
 export type LoyaltyProgramInput = {
@@ -47,6 +54,16 @@ export default function LoyaltyProgramForm({
   }
 
   const isStampBased = loyaltyProgramInput.type === "STAMP_BASED";
+  const hasValidGoalPoints = isValidLoyaltyProgramGoalPoints(
+    loyaltyProgramInput.type,
+    reward.goalPoints,
+  );
+  const goalPointsMin = isStampBased
+    ? STAMP_BASED_GOAL_POINTS_MIN
+    : WALLET_BASED_GOAL_POINTS_MIN;
+  const goalPointsMax = isStampBased
+    ? STAMP_BASED_GOAL_POINTS_MAX
+    : WALLET_BASED_GOAL_POINTS_MAX;
   const walletConfig =
     loyaltyProgramInput.type === "WALLET_BASED"
       ? (loyaltyProgramInput.config as WalletBasedConfig)
@@ -159,7 +176,14 @@ export default function LoyaltyProgramForm({
                 id="goalPoints"
                 name="goalPoints"
                 type="number"
+                min={goalPointsMin}
+                max={goalPointsMax}
+                step={1}
                 placeholder="Goal Points"
+                aria-describedby={
+                  hasValidGoalPoints ? undefined : "goalPointsError"
+                }
+                aria-invalid={!hasValidGoalPoints}
                 className="w-full max-w-sm rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-right text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-white/10 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                 value={reward.goalPoints}
                 onChange={(event) =>
@@ -171,6 +195,16 @@ export default function LoyaltyProgramForm({
                   )
                 }
               />
+              {!hasValidGoalPoints && (
+                <span
+                  id="goalPointsError"
+                  role="alert"
+                  className="mt-1 text-xs text-red-600 dark:text-red-400"
+                >
+                  Goal points must be between {goalPointsMin} and{" "}
+                  {goalPointsMax} only.
+                </span>
+              )}
             </div>
 
             <div className="flex flex-col">
@@ -224,19 +258,57 @@ export default function LoyaltyProgramForm({
           </div>
 
           <div className="flex w-full items-center justify-center md:w-3/5">
-            <div className="max-w-[350px] w-[90%] min-w-[300px] max-h-[250px]">
-              <LoyaltyCard
-                current={Math.max(Math.floor(reward.goalPoints * 0.8), 1)}
-                loyaltyProgram={{
-                  name: loyaltyProgramInput.loyaltyProgramName,
-                  type: loyaltyProgramInput.type,
-                  config: loyaltyProgramInput.config,
-                }}
-              />
-            </div>
+            <LoyaltyCardPreview
+              loyaltyProgramInput={loyaltyProgramInput}
+              reward={reward}
+            />
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+type LoyaltyCardPreviewProps = {
+  loyaltyProgramInput: LoyaltyProgramInput;
+  reward: LoyaltyProgramInput["config"]["availableRewards"][number];
+};
+
+export function LoyaltyCardPreview({
+  loyaltyProgramInput,
+  reward,
+}: LoyaltyCardPreviewProps) {
+  const isStampBased = loyaltyProgramInput.type === "STAMP_BASED";
+  const previewMin = isStampBased
+    ? STAMP_BASED_GOAL_POINTS_MIN
+    : WALLET_BASED_GOAL_POINTS_MIN;
+  const previewMax = isStampBased
+    ? STAMP_BASED_GOAL_POINTS_MAX
+    : WALLET_BASED_GOAL_POINTS_MAX;
+  const previewGoalPoints = Math.min(
+    Math.max(reward.goalPoints, previewMin),
+    previewMax,
+  );
+  const previewConfig = {
+    ...loyaltyProgramInput.config,
+    availableRewards: loyaltyProgramInput.config.availableRewards.map(
+      (availableReward, index) =>
+        index === 0
+          ? { ...availableReward, goalPoints: previewGoalPoints }
+          : availableReward,
+    ),
+  };
+
+  return (
+    <div className="max-w-[350px] w-[90%] min-w-[300px] max-h-[250px]">
+      <LoyaltyCard
+        current={Math.max(Math.floor(previewGoalPoints * 0.8), 1)}
+        loyaltyProgram={{
+          name: loyaltyProgramInput.loyaltyProgramName,
+          type: loyaltyProgramInput.type,
+          config: previewConfig,
+        }}
+      />
     </div>
   );
 }

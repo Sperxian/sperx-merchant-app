@@ -10,6 +10,7 @@ import type { LoyaltyProgramInput } from "@/src/components/widgets/LoyaltyProgra
 import { MultiStepForm } from "../../../components/shared/MultiStepForm";
 import { setupShop } from "@/src/lib/api/shop";
 import { toastError } from "@/src/lib/toast";
+import { isValidLoyaltyProgramGoalPoints } from "@/src/lib/loyalty";
 
 export default function SetupPageContent() {
   const router = useRouter();
@@ -43,6 +44,12 @@ export default function SetupPageContent() {
 
   const onSubmit = async () => {
     const reward = loyaltyProgram.config.availableRewards[0];
+    const hasValidGoalPoints =
+      typeof reward?.goalPoints === "number" &&
+      isValidLoyaltyProgramGoalPoints(
+        loyaltyProgram.type,
+        reward.goalPoints,
+      );
     const hasValidWalletConfig =
       loyaltyProgram.type !== "WALLET_BASED" ||
       ("convertibleAmountCents" in loyaltyProgram.config &&
@@ -54,7 +61,7 @@ export default function SetupPageContent() {
       !loyaltyProgram.loyaltyProgramName.trim() ||
       !reward?.name.trim() ||
       !reward.description?.trim() ||
-      !(reward?.goalPoints > 0) ||
+      !hasValidGoalPoints ||
       !hasValidWalletConfig
     ) {
       toastError("Please complete all loyalty program details.");

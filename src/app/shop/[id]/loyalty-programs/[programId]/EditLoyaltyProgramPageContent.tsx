@@ -21,6 +21,13 @@ import type {
 import QrDialogContent from "./QrDialogContent";
 import { PageHeading } from "@/src/components/shared/PageHeading";
 import { ActionButton } from "@/src/components/shared/ActionButton";
+import {
+  STAMP_BASED_GOAL_POINTS_MAX,
+  STAMP_BASED_GOAL_POINTS_MIN,
+  WALLET_BASED_GOAL_POINTS_MAX,
+  WALLET_BASED_GOAL_POINTS_MIN,
+  isValidLoyaltyProgramGoalPoints,
+} from "@/src/lib/loyalty";
 
 function toLoyaltyProgramInput(program: LoyaltyProgram): LoyaltyProgramInput {
   if (!program.config.availableRewards[0]) {
@@ -78,6 +85,25 @@ export default function EditLoyaltyProgramPageContent({
   }, [isQrDialogOpen]);
 
   async function saveLoyaltyProgram() {
+    const hasInvalidGoalPoints = loyaltyProgram.config.availableRewards.some(
+      ({ goalPoints }) =>
+        !isValidLoyaltyProgramGoalPoints(loyaltyProgram.type, goalPoints),
+    );
+    if (hasInvalidGoalPoints) {
+      const minimum =
+        loyaltyProgram.type === "STAMP_BASED"
+          ? STAMP_BASED_GOAL_POINTS_MIN
+          : WALLET_BASED_GOAL_POINTS_MIN;
+      const maximum =
+        loyaltyProgram.type === "STAMP_BASED"
+          ? STAMP_BASED_GOAL_POINTS_MAX
+          : WALLET_BASED_GOAL_POINTS_MAX;
+      toastError(
+        `Goal points must be between ${minimum} and ${maximum} only.`,
+      );
+      return;
+    }
+
     if (loyaltyProgram.type === "WALLET_BASED") {
       const walletConfig = loyaltyProgram.config as WalletBasedConfig;
       if (
@@ -89,6 +115,7 @@ export default function EditLoyaltyProgramPageContent({
         toastError(
           "Convertible amount and points awarded must be positive whole numbers.",
         );
+        return;
       }
     }
 
@@ -131,7 +158,10 @@ export default function EditLoyaltyProgramPageContent({
       setSavedLoyaltyProgram(loyaltyProgram);
       toastSuccess("Loyalty program saved.");
     } catch (error) {
-      toastError(error, "Unable to save the loyalty program. Please try again.");
+      toastError(
+        error,
+        "Unable to save the loyalty program. Please try again.",
+      );
     } finally {
       setIsSaving(false);
     }
