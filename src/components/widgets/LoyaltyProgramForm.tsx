@@ -354,6 +354,7 @@ export function LoyaltyCardPreview({
     <div className="max-w-[350px] w-[90%] min-w-[300px] max-h-[250px]">
       <LoyaltyCard
         current={Math.max(Math.floor(previewGoalPoints * 0.8), 1)}
+        balance={isStampBased ? undefined : 350}
         loyaltyProgram={{
           name: loyaltyProgramInput.loyaltyProgramName,
           type: loyaltyProgramInput.type,

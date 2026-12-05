@@ -44,33 +44,38 @@ function isLoyaltyProgramValid(loyaltyProgram: LoyaltyProgramInput) {
 function createInitialLoyaltyProgram(
   type: LoyaltyProgramType,
 ): LoyaltyProgramInput {
-  const availableRewards = [
-    {
-      code: "PLACEHOLDER",
-      goalPoints: 10,
-      name: "",
-      description: "",
-    },
-  ];
+  const defaultReward = {
+    code: "PLACEHOLDER",
+    goalPoints: 10,
+    name: "",
+    description: "",
+  };
 
   return type === "WALLET_BASED"
     ? {
-        loyaltyProgramName: "",
-        type,
-        config: {
-          convertibleAmountCents: 0,
-          pointsAwarded: 1,
-          availableRewards,
-        },
-      }
+      loyaltyProgramName: "",
+      type,
+      config: {
+        convertibleAmountCents: 2500,
+        pointsAwarded: 1,
+        availableRewards: [{
+          ...defaultReward,
+          goalPoints: 100,
+
+        }],
+      },
+    }
     : {
-        loyaltyProgramName: "",
-        type,
-        config: {
-          stampIcon: "star",
-          availableRewards,
-        },
-      };
+      loyaltyProgramName: "",
+      type,
+      config: {
+        stampIcon: "star",
+        availableRewards: [{
+          ...defaultReward,
+          goalPoints: 10,
+        }],
+      },
+    };
 }
 
 function NewLoyaltyProgramPageContent() {
@@ -104,19 +109,19 @@ function NewLoyaltyProgramPageContent() {
 
       const config =
         loyaltyProgram.type === "STAMP_BASED" &&
-        "stampIcon" in loyaltyProgram.config
+          "stampIcon" in loyaltyProgram.config
           ? {
-              stampIcon: loyaltyProgram.config.stampIcon,
+            stampIcon: loyaltyProgram.config.stampIcon,
+            availableRewards,
+          }
+          : loyaltyProgram.type === "WALLET_BASED" &&
+            "convertibleAmountCents" in loyaltyProgram.config
+            ? {
+              convertibleAmountCents:
+                loyaltyProgram.config.convertibleAmountCents,
+              pointsAwarded: loyaltyProgram.config.pointsAwarded,
               availableRewards,
             }
-          : loyaltyProgram.type === "WALLET_BASED" &&
-              "convertibleAmountCents" in loyaltyProgram.config
-            ? {
-                convertibleAmountCents:
-                  loyaltyProgram.config.convertibleAmountCents,
-                pointsAwarded: loyaltyProgram.config.pointsAwarded,
-                availableRewards,
-              }
             : null;
 
       if (!config) {
