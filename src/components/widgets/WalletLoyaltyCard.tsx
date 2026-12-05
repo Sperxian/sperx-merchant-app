@@ -47,7 +47,7 @@ export function WalletLoyaltyCard({
       </div>
 
       <div className="relative mt-5 flex flex-row justify-between gap-3">
-        <div className="flex flex-col w-1/2">
+        <div className="flex flex-col w-3/5">
           <p className="text-xs font-medium text-white/70">Wallet Balance</p>
           <p className="mt-0.5 text-3xl font-bold leading-none tracking-tight">
             <span className="ml-1.5 text-sm font-semibold text-white/70">
@@ -56,15 +56,12 @@ export function WalletLoyaltyCard({
             {formatNumber(balance)}
           </p>
         </div>
-        <div className="flex flex-col w-1/2 text-right">
+        <div className="flex flex-col w-2/5 text-right">
           <p className="text-xs font-medium text-white/70">
-            Accumulated Points
+            Points
           </p>
           <p className="mt-0.5 text-3xl font-bold leading-none tracking-tight">
             {Math.trunc(points)}
-            <span className="ml-1.5 text-sm font-semibold text-white/70">
-              pts
-            </span>
           </p>
         </div>
       </div>
