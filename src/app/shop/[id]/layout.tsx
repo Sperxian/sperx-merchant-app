@@ -4,7 +4,13 @@ import "@/src/app/globals.css";
 import { getShop } from "@/src/lib/api/shop";
 import { ShopContextProvider } from "./ShopContext";
 import { themeCssVars } from "@/src/lib/theme";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useParams } from "next/navigation";
 import { Sidebar } from "@/src/components/Layouts/Sidebar";
 import { Header } from "@/src/components/Layouts/Header";
@@ -21,6 +27,18 @@ type Props = {
 };
 
 export default function ShopLayout({ children }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen w-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100" />
+      }
+    >
+      <ShopLayoutContent>{children}</ShopLayoutContent>
+    </Suspense>
+  );
+}
+
+function ShopLayoutContent({ children }: Props) {
   const params = useParams<{ id: string }>();
   const shopId = params?.id;
   const [shop, setShop] = useState<Shop | null>(null);
