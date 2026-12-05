@@ -6,9 +6,10 @@ import { getLoyaltyPrograms } from "@/src/lib/api/loyalty";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LoaderCircle, PencilIcon, PlusIcon } from "lucide-react";
+import { LoaderCircle, PencilIcon } from "lucide-react";
 import { PageHeading } from "@/src/components/shared/PageHeading";
-import { ActionButton } from "@/src/components/shared/ActionButton";
+import type { LoyaltyProgramType } from "@/src/types/loyalty";
+import AddLoyaltyProgramMenu from "./AddLoyaltyProgramMenu";
 
 export default function LoyaltyProgramPage() {
   const params = useParams<{ id: string }>();
@@ -49,8 +50,8 @@ export default function LoyaltyProgramPage() {
     },
   }));
 
-  const goToCreateLoyaltyProgramPage = () => {
-    router.push(`/shop/${params.id}/loyalty-programs/new`);
+  const goToCreateLoyaltyProgramPage = (type: LoyaltyProgramType) => {
+    router.push(`/shop/${params.id}/loyalty-programs/new?type=${type}`);
   };
 
   const loadingContent = (
@@ -70,13 +71,9 @@ export default function LoyaltyProgramPage() {
         title="Loyalty programs"
         description="Create and manage the rewards that keep members coming back."
         action={
-          <ActionButton
-            onClick={goToCreateLoyaltyProgramPage}
-            className="w-fit rounded-xl px-4 py-2.5 text-sm"
-          >
-            <PlusIcon className="h-5 w-5" aria-hidden="true" />
-            <span>Add New</span>
-          </ActionButton>
+          <AddLoyaltyProgramMenu
+            onSelect={goToCreateLoyaltyProgramPage}
+          />
         }
       />
       <div className="flex flex-wrap items-start gap-5">

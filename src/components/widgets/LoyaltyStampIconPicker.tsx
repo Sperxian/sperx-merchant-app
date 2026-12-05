@@ -92,7 +92,7 @@ export default function LoyaltyStampIconPicker({
                     type="button"
                     title={name}
                     aria-label={`Use ${name} stamp icon`}
-                    className="flex aspect-square items-center justify-center rounded-md hover:bg-primary"
+                    className="flex aspect-square items-center justify-center rounded-md hover:bg-primary-lighter dark:hover:bg-primary"
                     onClick={() => {
                       setOpen(false);
                       setSearch("");

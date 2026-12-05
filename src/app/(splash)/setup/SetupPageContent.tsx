@@ -9,7 +9,12 @@ import { LoyaltySetupStep } from "@/src/app/(splash)/setup/steps/LoyaltySetupSte
 import type { LoyaltyProgramInput } from "@/src/components/widgets/LoyaltyProgramForm";
 import { MultiStepForm } from "../../../components/shared/MultiStepForm";
 import { setupShop } from "@/src/lib/api/shop";
-import type { LoyaltyProgramType, StampBasedConfig } from "@/src/types/loyalty";
+import { toastError } from "@/src/lib/toast";
+import {
+  isValidLoyaltyProgramGoalPoints,
+  isValidWalletAwardedPoints,
+  isValidWalletConversionAmountCents,
+} from "@/src/lib/utils/loyalty.utils";
 
 export default function SetupPageContent() {
   const router = useRouter();
@@ -42,25 +47,68 @@ export default function SetupPageContent() {
   });
 
   const onSubmit = async () => {
-    if (loyaltyProgram.type !== "STAMP_BASED") {
-      throw new Error("Shop setup requires a stamp-based loyalty program.");
+    const reward = loyaltyProgram.config.availableRewards[0];
+    const hasValidGoalPoints =
+      typeof reward?.goalPoints === "number" &&
+      isValidLoyaltyProgramGoalPoints(
+        loyaltyProgram.type,
+        reward.goalPoints,
+      );
+    const hasValidWalletConfig =
+      loyaltyProgram.type !== "WALLET_BASED" ||
+      ("convertibleAmountCents" in loyaltyProgram.config &&
+        isValidWalletConversionAmountCents(
+          loyaltyProgram.config.convertibleAmountCents,
+        ) &&
+        isValidWalletAwardedPoints(loyaltyProgram.config.pointsAwarded));
+
+    if (
+      !shopName.trim() ||
+      !loyaltyProgram.loyaltyProgramName.trim() ||
+      !reward?.name.trim() ||
+      !reward.description?.trim() ||
+      !hasValidGoalPoints ||
+      !hasValidWalletConfig
+    ) {
+      toastError("Please complete all loyalty program details.");
+      return;
+    }
+
+    const availableRewards = loyaltyProgram.config.availableRewards.map(
+      ({ name, description, goalPoints }) => ({
+        name,
+        description,
+        goalPoints,
+      }),
+    );
+    const config =
+      loyaltyProgram.type === "STAMP_BASED" &&
+      "stampIcon" in loyaltyProgram.config
+        ? {
+            stampIcon: loyaltyProgram.config.stampIcon,
+            availableRewards,
+          }
+        : loyaltyProgram.type === "WALLET_BASED" &&
+            "convertibleAmountCents" in loyaltyProgram.config
+          ? {
+              convertibleAmountCents:
+                loyaltyProgram.config.convertibleAmountCents,
+              pointsAwarded: loyaltyProgram.config.pointsAwarded,
+              availableRewards,
+            }
+          : null;
+
+    if (!config) {
+      toastError("Unable to prepare the loyalty program configuration.");
+      return;
     }
 
     const setupParams = {
       shop: { name: shopName },
       loyaltyProgram: {
         name: loyaltyProgram.loyaltyProgramName,
-        type: loyaltyProgram.type as LoyaltyProgramType,
-        config: {
-          stampIcon: (loyaltyProgram.config as StampBasedConfig).stampIcon,
-          availableRewards: loyaltyProgram.config.availableRewards.map(
-            ({ name, description, goalPoints }) => ({
-              name,
-              description,
-              goalPoints,
-            }),
-          ),
-        },
+        type: loyaltyProgram.type,
+        config,
       },
     };
 

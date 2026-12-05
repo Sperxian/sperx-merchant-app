@@ -20,13 +20,21 @@ export type ShopSetupParams = {
   loyaltyProgram: {
     name: string;
     type: LoyaltyProgramType;
-    config: {
-      stampIcon: string;
-      availableRewards: {
-        name: string;
-        description?: string;
-        goalPoints: number;
-      }[];
-    };
+    config:
+      | {
+          stampIcon: string;
+          availableRewards: ShopSetupRewardInput[];
+        }
+      | {
+          convertibleAmountCents: number;
+          pointsAwarded: number;
+          availableRewards: ShopSetupRewardInput[];
+        };
   }
 }
+
+type ShopSetupRewardInput = {
+  name: string;
+  description?: string;
+  goalPoints: number;
+};
