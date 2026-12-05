@@ -19,15 +19,18 @@ export function LoyaltySetupStep({
     setLoyaltyProgramInput((previous) => {
       if (previous.type === type) return previous;
 
-      const availableRewards = previous.config.availableRewards;
+      const defaultReward = previous.config.availableRewards[0];
       if (type === "WALLET_BASED") {
         return {
           ...previous,
           type,
           config: {
-            convertibleAmountCents: 0,
+            convertibleAmountCents: 2500,
             pointsAwarded: 1,
-            availableRewards,
+            availableRewards: [{
+              ...defaultReward,
+              goalPoints: 100,
+            }],
           },
         };
       }
@@ -38,7 +41,10 @@ export function LoyaltySetupStep({
         config: {
           stampIcon:
             "stampIcon" in previous.config ? previous.config.stampIcon : "star",
-          availableRewards,
+          availableRewards: [{
+            ...defaultReward,
+            goalPoints: 10,
+          }],
         },
       };
     });
